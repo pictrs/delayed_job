@@ -18,6 +18,8 @@ module Delayed
     DEFAULT_DELAY_JOBS       = true
     DEFAULT_QUEUES           = [].freeze
     DEFAULT_QUEUE_ATTRIBUTES = HashWithIndifferentAccess.new.freeze
+    DEFAULT_EXCLUDE_QUEUES   = []
+    DEFAULT_EVAL_QUEUES      = nil
     DEFAULT_READ_AHEAD       = 5
 
     cattr_accessor :min_priority, :max_priority, :max_attempts, :max_run_time,
@@ -27,6 +29,9 @@ module Delayed
 
     # Named queue into which jobs are enqueued by default
     cattr_accessor :default_queue_name
+
+    # Named queues to exclude
+    cattr_accessor :exclude_queues, :eval_queues
 
     cattr_reader :backend, :queue_attributes
 
@@ -42,6 +47,8 @@ module Delayed
       self.delay_jobs        = DEFAULT_DELAY_JOBS
       self.queues            = DEFAULT_QUEUES
       self.queue_attributes  = DEFAULT_QUEUE_ATTRIBUTES
+      self.exclude_queues    = DEFAULT_EXCLUDE_QUEUES
+      self.eval_queues       = DEFAULT_EVAL_QUEUES
       self.read_ahead        = DEFAULT_READ_AHEAD
       @lifecycle             = nil
     end
@@ -132,7 +139,7 @@ module Delayed
       @quiet = options.key?(:quiet) ? options[:quiet] : true
       @failed_reserve_count = 0
 
-      [:min_priority, :max_priority, :sleep_delay, :read_ahead, :queues, :exit_on_complete].each do |option|
+      [:min_priority, :max_priority, :sleep_delay, :read_ahead, :queues, :exit_on_complete, :exclude_queues, :eval_queues].each do |option|
         self.class.send("#{option}=", options[option]) if options.key?(option)
       end
 
